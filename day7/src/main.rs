@@ -12,3 +12,71 @@ fn main() {
     let sample_input = lib::read_to_2d_char_vec("data/sample_input");
     println!("{:?}", sample_input);
 }
+
+fn count_splts_part_1(input: Vec<Vec<char>>, verbose: bool) -> u32 {
+    let mut splits = 0;
+
+    let rows = input.len();
+    let start = input[0]
+        .iter()
+        .position(|a| *a == 'S')
+        .expect("Error could not find start");
+
+    let mut row = 1;
+    let mut beams: Vec<usize> = Vec::new();
+    beams.push(start);
+
+    while row < rows {
+        let splitters: Vec<usize> = input[row]
+            .iter()
+            .enumerate()
+            .filter(|x| *x.1 == '^')
+            .map(|x| x.0)
+            .collect();
+
+        let matches: Vec<usize> = beams
+            .iter()
+            .filter(|x| splitters.contains(x))
+            .map(|x| *x)
+            .collect();
+
+        beams.retain(|x| !matches.contains(x));
+
+        for i in matches {
+            splits += 1;
+
+            // NOTE: This should probably check for out of index.
+            beams.push(i - 1);
+            beams.push(i + 1);
+        }
+
+        if verbose {
+            let mut line = input[row].clone();
+            for beam in &beams {
+                line[*beam] = '|';
+            }
+
+            for c in line {
+                print!("{}", c);
+            }
+            println!();
+        }
+
+        row += 1;
+    }
+
+    splits
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+
+    #[test]
+    fn test_sample_input() {
+        let sample_input = lib::read_to_2d_char_vec("data/sample_input");
+
+        let res = count_splts_part_1(sample_input, true);
+        assert_eq!(res, 21);
+    }
+}

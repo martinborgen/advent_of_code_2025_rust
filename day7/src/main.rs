@@ -9,8 +9,9 @@
 // You quickly locate a diagram of the tachyon manifold (your puzzle input). A tachyon beam enters the manifold at the location marked S; tachyon beams always move downward. Tachyon beams pass freely through empty space (.). However, if a tachyon beam encounters a splitter (^), the beam is stopped; instead, a new tachyon beam continues from the immediate left and from the immediate right of the splitter.
 
 fn main() {
-    let sample_input = lib::read_to_2d_char_vec("data/sample_input");
-    println!("{:?}", sample_input);
+    let input = lib::read_to_2d_char_vec("data/input");
+    let splits_part_1 = count_splts_part_1(input, false);
+    println!("{}", splits_part_1);
 }
 
 fn count_splts_part_1(input: Vec<Vec<char>>, verbose: bool) -> u32 {
@@ -23,8 +24,8 @@ fn count_splts_part_1(input: Vec<Vec<char>>, verbose: bool) -> u32 {
         .expect("Error could not find start");
 
     let mut row = 1;
-    let mut beams: Vec<usize> = Vec::new();
-    beams.push(start);
+    let mut beams: Vec<char> = input[row].clone();
+    beams[start] = '|';
 
     while row < rows {
         let splitters: Vec<usize> = input[row]
@@ -34,29 +35,23 @@ fn count_splts_part_1(input: Vec<Vec<char>>, verbose: bool) -> u32 {
             .map(|x| x.0)
             .collect();
 
-        let matches: Vec<usize> = beams
+        let matches: Vec<usize> = splitters
             .iter()
-            .filter(|x| splitters.contains(x))
+            .filter(|x| beams[**x] == '|')
             .map(|x| *x)
             .collect();
-
-        beams.retain(|x| !matches.contains(x));
 
         for i in matches {
             splits += 1;
 
             // NOTE: This should probably check for out of index.
-            beams.push(i - 1);
-            beams.push(i + 1);
+            beams[i - 1] = '|';
+            beams[i] = input[row][i];
+            beams[i + 1] = '|';
         }
 
         if verbose {
-            let mut line = input[row].clone();
-            for beam in &beams {
-                line[*beam] = '|';
-            }
-
-            for c in line {
+            for c in &beams {
                 print!("{}", c);
             }
             println!();

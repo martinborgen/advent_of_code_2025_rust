@@ -23,6 +23,13 @@ fn count_splts_part_1(input: Vec<Vec<char>>, verbose: bool) -> u32 {
         .position(|a| *a == 'S')
         .expect("Error could not find start");
 
+    let mut root = TreeNode {
+        left: None,
+        right: None,
+        row: 0,
+        col: start,
+    };
+
     let mut row = 1;
     let mut beams: Vec<char> = input[row].clone();
     beams[start] = '|';
@@ -63,6 +70,37 @@ fn count_splts_part_1(input: Vec<Vec<char>>, verbose: bool) -> u32 {
     splits
 }
 
+#[derive(Debug, Clone)]
+struct TreeNode {
+    left: Option<Box<TreeNode>>,
+    right: Option<Box<TreeNode>>,
+    row: usize,
+    col: usize,
+}
+
+impl TreeNode {
+    fn contains(self, key_row: usize, key_col: usize) -> bool {
+        if self.row == key_row && self.col == key_col {
+            return true;
+        }
+        if self.left.is_some() {
+            todo!()
+        }
+
+        if self.right.is_some() {
+            todo!()
+        }
+        true
+    }
+
+    fn insert(self, row: usize, col: usize) {
+        if row == self.row && col == self.col {
+            return;
+        } else if row > self.row {
+        }
+    }
+}
+
 #[cfg(test)]
 mod test {
     use super::*;
@@ -73,5 +111,14 @@ mod test {
 
         let res = count_splts_part_1(sample_input, true);
         assert_eq!(res, 21);
+    }
+
+    fn test_tree() {
+        let root = TreeNode {
+            left: None,
+            right: None,
+            row: 0,
+            col: 7,
+        };
     }
 }
